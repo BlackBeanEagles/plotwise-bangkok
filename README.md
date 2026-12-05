@@ -85,4 +85,4 @@ Automatic cadastral/zoning verification, transit exceptions, FAR bonuses, parkin
 - MapLibre GL JS: WebGL map, true polygon extrusions and vector context.
 - LocalStorage: persists only site inputs on the visitor's device; no server database, credentials, or application personal data.
 
-The hiring application's private access key, résumé and personal application document are deliberately outside this repository.
+The hiring application's private access key and original résumé file remain outside this repository. At the author's request, `public/submission.html` contains a public read-only application copy for review, including the supplied professional contact details and links.
