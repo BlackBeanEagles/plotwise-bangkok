@@ -1,5 +1,6 @@
 {
   "name": "plotwise-bangkok",
+  "author": "Hridya Jain <hridyajain2004@gmail.com>",
   "version": "1.0.0",
   "private": true,
   "type": "module",

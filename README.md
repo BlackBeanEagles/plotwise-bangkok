@@ -1,5 +1,7 @@
 # Plotwise Bangkok
 
+Built by **Hridya Jain** ([BlackBeanEagles](https://github.com/BlackBeanEagles)) as a solo project.
+
 A live browser development-feasibility studio for Bangkok's **ย.4 (Yor.4)** zone. Draw an irregular plot, declare its road frontage and legal right-of-way, and compare two polygon-based 3D massing options in real OpenStreetMap site context.
 
 ## Run locally
