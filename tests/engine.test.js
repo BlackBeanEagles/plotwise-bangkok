@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate,projection,validatePlot,polygonArea,sceneData} from '../src/engine.js';
+const pr=projection([[100.59,13.8]]),poly=p=>p.map(pr.toGeo);
+const rect=poly([[0,0],[60,0],[60,60],[0,60]]);
+function verify(r){assert.equal(r.error,null);for(const c of r.concepts){assert.ok(c.gfa<=r.budget+0.1);assert.ok(c.open>=r.area*r.openRatio-0.1);assert.ok(c.open>=c.gfa*0.1-0.1);assert.ok(c.height<23);assert.ok(c.gfa<10000);assert.ok(Math.abs(c.gfa-c.plates.reduce((s,p)=>s+p.area,0))<1e-6);for(const p of c.plates){assert.ok(p.area>=16);assert.equal(p.area,polygonArea(p.paths));for(const pt of p.paths.flat()){const x=pt.X/1000,y=pt.Y/1000;const d=(x-r.a[0])*r.normal[0]+(y-r.a[1])*r.normal[1];assert.ok(d>=r.front-0.002);assert.ok(p.height<=2*(r.roadWidth+d)+0.003)}}}}
+test('square area is metric and plans pass implemented checks',()=>{const r=calculate(rect);assert.ok(Math.abs(r.area-3600)<.1);verify(r);assert.ok(r.concepts.every(c=>c.pass))});
+test('floor areas add up including concave L-shaped sites',()=>{verify(calculate(poly([[0,0],[70,0],[70,25],[30,25],[30,70],[0,70]]),{roadWidth:8,floors:7}))});
+test('both vertex winding orders produce same area and GFA',()=>{const a=calculate(rect,{frontEdge:0}),b=calculate([...rect].reverse(),{frontEdge:2});assert.ok(Math.abs(a.area-b.area)<1e-6);assert.ok(Math.abs(a.concepts[0].gfa-b.concepts[0].gfa)<1)});
+test('boundary clearance respects BMA third-storey rule and roof height',()=>{assert.equal(calculate(rect,{floors:2,floorHeight:3}).boundary,2);assert.equal(calculate(rect,{floors:3,floorHeight:2.6}).boundary,3)});
+test('front open space grows after third storey',()=>{assert.equal(calculate(rect,{floors:3}).front,6);assert.equal(calculate(rect,{floors:4}).front,12)});
+test('road setback includes half road width on narrow ROW',()=>{const r=calculate(rect,{roadWidth:4});assert.equal(r.roadSetback,4);verify(r)});
+test('condo permission threshold at ten metres',()=>{assert.equal(calculate(rect,{roadWidth:9.5}).useCap,2000);assert.equal(calculate(rect,{roadWidth:10}).useCap,10000)});
+test('office thresholds at twelve and sixteen metres',()=>{for(const [roadWidth,cap] of [[11.9,300],[12,500],[15.9,500],[16,1000]]){const r=calculate(rect,{use:'office',roadWidth});assert.equal(r.useCap,cap);verify(r)}});
+test('no empty or implausibly small plot is accepted',()=>{assert.match(validatePlot([]),/three/);assert.match(validatePlot(poly([[0,0],[2,0],[2,2],[0,2]])),/50/)});
+test('self intersecting and overlapping polygons are rejected',()=>{assert.match(validatePlot(poly([[0,0],[60,60],[0,60],[60,0]])),/crosses/);assert.match(validatePlot(poly([[0,0],[60,0],[30,0],[60,60],[0,60]])),/crosses/)});
+test('non-finite and out of Bangkok coordinates rejected',()=>{assert.match(validatePlot([[NaN,13.8],[100.5,13.8],[100.6,13.9]]),/Bangkok/);assert.match(validatePlot([[1,2],[2,3],[3,2]]),/Bangkok/)});
+test('vanishing envelope yields failed viable-concept check instead of false pass',()=>{const r=calculate(poly([[0,0],[6,0],[6,100],[0,100]]));assert.equal(r.error,null);assert.equal(r.concepts[0].pass,false);assert.equal(r.concepts[0].gfa,0)});
+test('extreme height is rejected, not silently truncated',()=>{const r=calculate(rect,{floors:7,floorHeight:4});assert.match(r.error,/study limit/)});
+test('road frontage on each edge rotates constraints correctly',()=>{for(let frontEdge=0;frontEdge<4;frontEdge++)verify(calculate(rect,{frontEdge,roadWidth:3,floors:7}))});
+test('FAR and OSR are independent budgets on large parcels',()=>{const r=calculate(poly([[0,0],[150,0],[150,100],[0,100]]),{floors:7,roadWidth:20});verify(r);assert.ok(Math.abs(r.farCap-45000)<.2);assert.ok(r.concepts[0].gfa<10000)});
+test('disconnected inset on a dumbbell selects a single connected wing',()=>{const r=calculate(poly([[0,0],[30,0],[30,18],[60,18],[60,0],[90,0],[90,40],[60,40],[60,22],[30,22],[30,40],[0,40]]),{frontEdge:0});verify(r)});
+test('both concepts are distinct on a normal plot',()=>{const r=calculate(rect);assert.notEqual(r.concepts[0].gfa,r.concepts[1].gfa)});
+test('waterway-adjacent sites are blocked rather than marked compliant',()=>{assert.match(calculate(rect,{waterway:true}).error,/outside this model/)});
+test('GeoJSON floor polygons are closed with real geographic coordinates',()=>{const data=sceneData(calculate(rect));assert.ok(data.design.features.length>0);for(const f of data.design.features){const r=f.geometry.coordinates[0];assert.deepEqual(r[0],r.at(-1));assert.ok(r[0][0]>100);assert.ok(f.properties.height>f.properties.base)}});
+test('several difficult angular and concave sites preserve limits',()=>{for(let n=0;n<30;n++){const count=5+n%12;const p=Array.from({length:count},(_,i)=>{const angle=i*2*Math.PI/count;const radius=i%2?25+n:45+n;return [Math.cos(angle)*radius,Math.sin(angle)*radius]});verify(calculate(poly(p),{roadWidth:2+n%22,floors:2+n%6,use:n%3?'condo':'office',frontEdge:n%count}))}});
