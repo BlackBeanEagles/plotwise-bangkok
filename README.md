@@ -4,6 +4,12 @@ Built by **Hridya Jain** ([BlackBeanEagles](https://github.com/BlackBeanEagles))
 
 A live browser development-feasibility studio for Bangkok's **ย.4 (Yor.4)** zone. Draw an irregular plot, declare its road frontage and legal right-of-way, and compare two polygon-based 3D massing options in real OpenStreetMap site context.
 
+Live tool: https://blackbeaneagles.github.io/plotwise-bangkok/
+
+Application: https://blackbeaneagles.github.io/plotwise-bangkok/submission.html
+
+GitHub Pages publishes the `docs/` directory on `main`. After source changes, run `npm run prepare:pages`, then commit and push the updated source and `docs/` output.
+
 ## Run locally
 
 Requires Node.js 20.19+ or 22.12+.
