@@ -62,9 +62,9 @@ Official Thai law controls. The 2026 selective amendment was reviewed; the separ
 
 ## Real-site data
 
-MapLibre GL JS renders public OpenFreeMap/OpenMapTiles vector tiles derived from OpenStreetMap. Buildings and roads are real mapped features, not procedural context. Building heights may be inferred and coverage is incomplete; they are not survey data. The selected road strip is a user-declared ROW, not an automatic road-width measurement. Existing buildings wholly within the proposal polygon are hidden for the redevelopment study. Partly intersecting buildings remain visible to expose context conflicts.
+MapLibre GL JS renders roads from public OpenFreeMap/OpenMapTiles data and surrounding buildings from the Overture Maps 2026-11-18.0 PMTiles release. Buildings and roads are real mapped features, not procedural context. Reported heights are preferred; otherwise num_floors ×3.1m is used, falling back to 6.2m when both are absent. These heights are not survey data. PMTiles streams only visible tiles using HTTP range requests, so the global archive is never downloaded. The selected road strip is a user-declared ROW, not an automatic road-width measurement. Existing buildings wholly within the proposal polygon are hidden for the redevelopment study. Partly intersecting buildings remain visible to expose context conflicts.
 
-Map data © OpenStreetMap contributors, OpenMapTiles and OpenFreeMap. Source providers retain their licenses. The app retains the basemap attribution control.
+Map data © Overture Maps Foundation, OpenStreetMap contributors, OpenMapTiles and OpenFreeMap. [Overture attribution and licensing](https://docs.overturemaps.org/attribution/) applies to the building data. Source providers retain their licenses. The app retains the basemap attribution control.
 
 ## Explicit boundaries
 
